@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';" />
+  <title>Behavioral Auth Sensor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===== Setup panel (shown until configured) ===== -->
+  <section id="setup-panel" class="panel">
+    <h1 class="app-title">Behavioral Auth <span class="accent">Sensor</span></h1>
+    <p class="muted">Connect this shell to your backend and pick which enrolled user it captures for.</p>
+
+    <label class="field">
+      <span>Backend URL</span>
+      <input id="input-base-url" type="text" value="http://127.0.0.1:8731" />
+    </label>
+    <label class="field">
+      <span>X-Internal-Api-Key</span>
+      <input id="input-api-key" type="password" placeholder="internal API shared secret" />
+    </label>
+    <button id="btn-save-connection" class="btn">Test &amp; Save Connection</button>
+    <p id="connection-result" class="hint"></p>
+
+    <label class="field">
+      <span>Username</span>
+      <input id="input-username" type="text" placeholder="e.g. bhumika" />
+    </label>
+    <button id="btn-setup-user" class="btn btn-primary">Start Capturing</button>
+    <p id="setup-result" class="hint"></p>
+  </section>
+
+  <!-- ===== Main dashboard (shown once configured) ===== -->
+  <section id="dashboard-panel" class="panel hidden">
+    <header class="status-bar">
+      <div class="gauge" id="confidence-gauge">
+        <span id="gauge-value">—</span>
+      </div>
+      <div class="status-text">
+        <div id="risk-pill" class="pill pill-neutral">AWAITING DATA</div>
+        <div id="phase-label" class="muted">initializing…</div>
+        <div id="reason-text" class="reason-text"></div>
+      </div>
+    </header>
+
+    <!-- Enrollment progress — visible only during phase='enrolling' -->
+    <div id="enrollment-section" class="hidden">
+      <h2 class="section-title">Enrollment Progress</h2>
+      <div id="modality-bars"></div>
+
+      <h2 class="section-title">Practice Interactions <span class="muted small">(feeds gui_interaction samples)</span></h2>
+      <div class="practice-widgets">
+        <button class="btn small" data-gui="button_click" data-widget-id="practice.click_button">Click me</button>
+        <label class="toggle">
+          <input type="checkbox" data-gui="checkbox_toggle" data-widget-id="practice.toggle" />
+          <span>Toggle</span>
+        </label>
+        <select data-gui="dropdown_select" data-widget-id="practice.dropdown">
+          <option>Option A</option>
+          <option>Option B</option>
+          <option>Option C</option>
+        </select>
+        <div class="tabs" data-gui-tabs>
+          <button class="tab active" data-gui="tab_switch" data-widget-id="practice.tab1">Tab 1</button>
+          <button class="tab" data-gui="tab_switch" data-widget-id="practice.tab2">Tab 2</button>
+          <button class="tab" data-gui="tab_switch" data-widget-id="practice.tab3">Tab 3</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Activity Log</h2>
+    <div id="log-ticker" class="log-ticker"></div>
+  </section>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

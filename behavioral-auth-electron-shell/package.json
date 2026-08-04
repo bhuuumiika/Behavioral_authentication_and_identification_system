@@ -1,0 +1,37 @@
+{
+  "name": "behavioral-auth-sensor-shell",
+  "version": "1.0.0",
+  "description": "Electron sensor layer + tray dashboard for the Behavioral Biometrics Continuous Authentication System. Captures keystroke/mouse/app-usage/session events system-wide and posts them to the Module 3/4 backend.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "active-win": "^8.2.1",
+    "axios": "^1.7.7",
+    "electron-store": "^8.2.0",
+    "uiohook-napi": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.behavioralauth.sensorshell",
+    "productName": "Behavioral Auth Sensor",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ]
+  }
+}
