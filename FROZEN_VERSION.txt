@@ -1,0 +1,7 @@
+Version: v1.0-paper
+Date frozen: 2026-08-11
+Purpose: Paper experiments
+Window size: 15 seconds
+Model: Isolation Forest
+Fusion: Reliability floor enabled
+Retraining: Trust-filtered
