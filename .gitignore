@@ -30,3 +30,10 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# csv files
+*.csv
+
+data/
+telemetry/
+training_data/
