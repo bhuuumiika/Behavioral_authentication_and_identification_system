@@ -36,11 +36,11 @@ SETTINGS_KEY_FUSION_WEIGHTS = "fusion_weights"
 # a strong secondary signal; application usage and session context are
 # supplementary/contextual and weighted lightly.
 DEFAULT_FUSION_WEIGHTS: dict[str, float] = {
-    Modality.KEYSTROKE.value: 0.30,
-    Modality.MOUSE.value: 0.30,
-    Modality.GUI_INTERACTION.value: 0.25,
-    Modality.APPLICATION_USAGE.value: 0.10,
-    Modality.SESSION_CONTEXT.value: 0.05,
+    Modality.KEYSTROKE.value: 0.40,
+    Modality.MOUSE.value: 0.40,
+    Modality.GUI_INTERACTION.value: 0.1,
+    Modality.APPLICATION_USAGE.value: 0.00,
+    Modality.SESSION_CONTEXT.value: 0.00,
 }
 
 

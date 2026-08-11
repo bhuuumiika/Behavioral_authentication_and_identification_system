@@ -69,13 +69,13 @@ class Settings(BaseSettings):
     # --- Model management ---
     model_storage_dir: str = str(Path.home() / ".bbacs" / "models")
     min_enrollment_samples_isolation_forest: int = 30
-    isolation_forest_contamination: float = 0.05
+    isolation_forest_contamination: float = 0.02
     isolation_forest_n_estimators: int = 150
 
     # --- Continuous / periodic retraining ---
     retrain_min_new_live_samples: int = 100
-    retrain_min_interval_hours: float = 24.0
-    retrain_min_modality_confidence: float = 0.6
+    retrain_min_interval_hours: float = 24
+    retrain_min_modality_confidence: float = 0.60
     retrain_lookback_days: int = 30
 
     # --- Fusion reliability floor ---
@@ -88,8 +88,8 @@ class Settings(BaseSettings):
     # NOT for production (set BBA_INTERNAL_API_SHARED_SECRET explicitly).
     internal_api_shared_secret: str | None = None
     api_host: str = "127.0.0.1"
-    api_port: int = 8731
-
+    api_port: int = 8000
+    
     @property
     def database_path(self) -> Path:
         path = Path(self.database_dir)

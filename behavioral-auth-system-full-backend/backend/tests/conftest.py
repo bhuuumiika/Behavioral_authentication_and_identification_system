@@ -82,6 +82,14 @@ def client(db_session, tmp_path, monkeypatch):
 
     monkeypatch.setenv("BBA_DATABASE_DIR", str(tmp_path / "db"))
     monkeypatch.setenv("BBA_MODEL_STORAGE_DIR", str(tmp_path / "models"))
+    # Same reasoning as isolated_model_storage's identical line: most tests
+    # (this file included) enroll with the standard 1-sample shortcut for
+    # speed, which is well below the real 25-sample fusion-reliability
+    # floor. Without this override, AuthenticationEngine correctly (by
+    # design) excludes that undertrained model from fusion, so has_signal
+    # comes back False for tests that never intended to exercise that
+    # feature at all.
+    monkeypatch.setenv("BBA_MIN_RELIABLE_TRAINING_SAMPLES_FOR_FUSION", "1")
     get_settings.cache_clear()
     _MODEL_CACHE.clear()
 

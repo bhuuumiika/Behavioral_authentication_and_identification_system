@@ -29,6 +29,7 @@ from __future__ import annotations
 from app.core.config import get_settings
 
 import datetime as dt
+import logging
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
@@ -46,6 +47,8 @@ from app.services.notification_service import NotificationEvent, NotificationSer
 from app.services.policy_engine import PolicyEngine
 from app.services.retraining_service import RetrainingService
 from app.services.risk_engine import RiskEngine
+
+logger = logging.getLogger(__name__)
 
 # Risk levels at or above this are escalated to a RiskEvent row, not just an
 # AuthenticationLog line. Kept as a plain set (not a Setting) since it maps
@@ -249,7 +252,10 @@ class AuthenticationEngine:
         for modality in modality_scores:
             try:
                 self.retraining_service.maybe_retrain(user_id, modality)
-            except Exception:  # noqa: BLE001 - retraining is best-effort, never fatal to a tick
+            except Exception:
+                logger.exception(
+                    "Retraining check failed for user_id=%s modality=%s", user_id, modality.value
+                )
                 continue
 
 

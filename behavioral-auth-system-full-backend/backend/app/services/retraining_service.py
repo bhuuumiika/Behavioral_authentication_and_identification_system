@@ -60,6 +60,22 @@ class RetrainDecision:
     training_result: dict[str, Any] | None = None
 
 
+def _ensure_aware(value: dt.datetime) -> dt.datetime:
+    """
+    SQLite has no native timezone-aware datetime type, and SQLAlchemy's
+    default SQLite dialect does not restore timezone info on read even for
+    columns declared DateTime(timezone=True) — confirmed empirically on
+    this project (TypeError: can't subtract offset-naive and offset-aware
+    datetimes). Every datetime this codebase writes is UTC
+    (dt.datetime.now(dt.timezone.utc)), so a naive value read back is
+    safely assumed to already represent UTC — this only restores the
+    missing tzinfo marker, it never shifts the actual instant.
+    """
+    if value.tzinfo is None:
+        return value.replace(tzinfo=dt.timezone.utc)
+    return value
+
+
 class RetrainingService:
     def __init__(self, session: Session) -> None:
         self.session = session
@@ -81,7 +97,8 @@ class RetrainingService:
             return RetrainDecision(retrained=False, reason="no_active_model")
 
         now = dt.datetime.now(dt.timezone.utc)
-        hours_since_trained = (now - active_model.trained_at).total_seconds() / 3600.0
+        trained_at = _ensure_aware(active_model.trained_at)
+        hours_since_trained = (now - trained_at).total_seconds() / 3600.0
         if hours_since_trained < self.settings.retrain_min_interval_hours:
             return RetrainDecision(retrained=False, reason="interval_not_elapsed")
 
@@ -95,7 +112,7 @@ class RetrainingService:
             )
             if v.window_size_seconds == canonical_window
         ]
-        new_since_last_train = [v for v in live_vectors if v.window_end > active_model.trained_at]
+        new_since_last_train = [v for v in live_vectors if _ensure_aware(v.window_end) > trained_at]
 
         if len(new_since_last_train) < self.settings.retrain_min_new_live_samples:
             return RetrainDecision(
@@ -114,7 +131,21 @@ class RetrainingService:
             )
 
         enrollment_vectors = self.feature_repo.enrollment_vectors(user_id, modality)
-        feature_dicts = [v.features for v in enrollment_vectors] + [v.features for v in trusted]
+        # BUG FIX: enrollment_vectors() returns ALL window sizes (15/30/60/120s
+        # — the pipeline persists a vector per configured window size from a
+        # single ingest, same as EnrollmentEngine._complete_session does).
+        # That method correctly filters to canonical-window-only before
+        # training; this one didn't, silently mixing differently-aggregated
+        # feature scales into the training set alongside the (correctly
+        # canonical-only) `trusted` live vectors. Live scoring during real
+        # auth ticks is ALWAYS canonical-window, so training on a mix taught
+        # the model an inconsistent notion of "normal" — fixed to match.
+        canonical_enrollment_vectors = [
+            v for v in enrollment_vectors if v.window_size_seconds == canonical_window
+        ]
+        feature_dicts = [v.features for v in canonical_enrollment_vectors] + [
+            v.features for v in trusted
+        ]
 
         training_result = self.model_manager.train(user_id, modality, feature_dicts)
 
